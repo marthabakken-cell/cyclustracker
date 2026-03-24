@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cycle Tracker</title>
+
+  <!-- PWA meta -->
+  <meta name="theme-color" content="#ff5a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Cycle" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg1:#fff7fb;
+      --bg2:#f3f5ff;
+      --card:#ffffffcc;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --line:rgba(31,41,55,.08);
+
+      --period:#ff5a8a;
+      --periodDeep:#ff3f7a;
+      --ovu:#4a8cff;
+
+      --shadow: 0 14px 40px rgba(31,41,55,.10);
+      --shadowBtn: 0 10px 22px rgba(255,90,138,.30);
+      --r:22px;
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      font-family: Inter, -apple-system, system-ui, Segoe UI, Roboto, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(650px 280px at 50% 10%, rgba(255,90,138,.16), transparent 70%),
+        radial-gradient(520px 240px at 70% 35%, rgba(74,140,255,.12), transparent 70%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+    }
+
+    .app{
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 18px 14px 28px;
+      text-align:center;
+    }
+
+    h1{
+      font-family: Pacifico, cursive;
+      font-weight: 400;
+      font-size: 42px;
+      margin: 10px 0 6px;
+      color: var(--period);
+      letter-spacing: .5px;
+    }
+
+    #status{
+      margin: 0 0 14px;
+      color: #374151;
+      font-weight: 600;
+      min-height: 18px;
+    }
+
+    .ringWrap{
+      height: 86px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin-bottom: 12px;
+    }
+    .ring{
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: conic-gradient(var(--period) 0deg 0deg, rgba(31,41,55,.08) 0deg 360deg);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow: 0 8px 22px rgba(31,41,55,.08);
+      position: relative;
+    }
+    .ring::after{
+      content:"";
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.9);
+      box-shadow: inset 0 0 0 1px rgba(31,41,55,.06);
+    }
+    .ring .knob{
+      position:absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--ovu);
+      top: 10px;
+      right: 22px;
+      box-shadow: 0 6px 14px rgba(74,140,255,.25);
+    }
+
+    .primary{
+      width: 100%;
+      max-width: 340px;
+      padding: 16px 18px;
+      border:0;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--period), var(--periodDeep));
+      color:#fff;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: var(--shadowBtn);
+      cursor:pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .primary:active{ transform: translateY(1px); }
+
+    .card{
+      margin-top: 14px;
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.55);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      text-align:left;
+    }
+
+    .monthbar{
+      display:grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items:center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .month{
+      text-align:center;
+      font-weight: 800;
+      color:#2b2f3a;
+      text-transform: capitalize;
+    }
+    .icon{
+      width:44px;
+      height:44px;
+      border-radius: 14px;
+      border: 0;
+      background: rgba(31,41,55,.05);
+      font-size: 22px;
+      color:#374151;
+      cursor:pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .dow{
+      display:grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      padding: 4px 4px 10px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 10px;
+    }
+    .dow div{
+      text-align:center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #6b7280;
+    }
+    .dow div:last-child{ color: #ef4444; }
+
+    .calendar{
+      display:grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      padding: 6px 4px 10px;
+    }
+
+    .day{
+      height: 38px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius: 999px;
+      font-weight: 700;
+      color:#374151;
+      user-select:none;
+      cursor:pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .day.empty{ background: transparent; pointer-events:none; cursor:default; }
+    .day:hover{ background: rgba(31,41,55,.04); }
+
+    .day.period{
+      background: var(--period);
+      color:#fff;
+      box-shadow: 0 6px 14px rgba(255,90,138,.25);
+    }
+    .day.period.mid{ border-radius: 12px; }
+    .day.period.start{ border-top-right-radius: 12px; border-bottom-right-radius: 12px; }
+    .day.period.end{ border-top-left-radius: 12px; border-bottom-left-radius: 12px; }
+
+    .day.predicted{
+      background: transparent;
+      box-shadow: none;
+      outline: 2px solid rgba(255,90,138,.55);
+      outline-offset: -2px;
+      color:#374151;
+    }
+
+    .day.ovulation{
+      background: var(--ovu);
+      color:#fff;
+      box-shadow: 0 6px 14px rgba(74,140,255,.25);
+    }
+
+    .day.today{ outline: 2px solid rgba(31,41,55,.18); outline-offset: -2px; }
+
+    .legend{
+      margin-top: 12px;
+      background: rgba(255,255,255,.75);
+      border: 1px solid rgba(31,41,55,.06);
+      border-radius: 999px;
+      padding: 10px 12px;
+      display:flex;
+      justify-content: space-around;
+      gap: 10px;
+      font-size: 12px;
+      color:#4b5563;
+    }
+    .legend span{ display:flex; align-items:center; gap:6px; white-space:nowrap; font-weight: 600; }
+    .dot{ width: 10px; height: 10px; border-radius: 999px; display:inline-block; }
+    .dot.period{ background: var(--period); }
+    .dot.ovulation{ background: var(--ovu); }
+    .dot.predicted{ background: transparent; border: 2px solid rgba(255,90,138,.55); }
+
+    .stats p{ margin: 0 0 8px; color:#4b5563; font-weight: 700; }
+    .stats p:last-child{ margin-bottom: 0; }
+    .hint{ margin-top: 10px; color: var(--muted); font-size: 12px; text-align:center; }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <h1>Cycle Tracker</h1>
+    <p id="status"></p>
+
+    <div class="ringWrap" aria-hidden="true">
+      <div class="ring"><span class="knob"></span></div>
+    </div>
+
+    <button class="primary" onclick="logPeriod()">Start menstruasjon i dag</button>
+
+    <section class="card">
+      <div class="monthbar">
+        <button class="icon" onclick="changeMonth(-1)" aria-label="Forrige måned">‹</button>
+        <div id="month" class="month"></div>
+        <button class="icon" onclick="changeMonth(1)" aria-label="Neste måned">›</button>
+      </div>
+
+      <div class="dow" aria-hidden="true">
+        <div>Man</div><div>Tir</div><div>Ons</div><div>Tor</div><div>Fre</div><div>Lør</div><div>Søn</div>
+      </div>
+
+      <div class="calendar" id="calendar"></div>
+
+      <div class="legend">
+        <span><i class="dot period"></i>Menstruasjon</span>
+        <span><i class="dot ovulation"></i>Eggløsning</span>
+        <span><i class="dot predicted"></i>Forventet</span>
+      </div>
+
+      <div class="hint">Tips: Trykk på en dato som er lagret som periode-start for å fjerne den.</div>
+    </section>
+
+    <section class="card" style="margin-top:12px;">
+      <div class="stats" id="stats">
+        <p id="avgCycle">Gjennomsnittlig syklus: -- dager</p>
+        <p id="lastPeriod">Siste menstruasjon: --</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Register Service Worker (PWA offline)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js');
+      });
+    }
+
+    // Load saved data
+    let periodDates = JSON.parse(localStorage.getItem('periodDates') || '[]').map(d => new Date(d));
+    let currentMonth = new Date();
+
+    function save() {
+      localStorage.setItem('periodDates', JSON.stringify(periodDates.map(d => d.toISOString())));
+    }
+
+    function logPeriod() {
+      periodDates.push(new Date());
+      periodDates.sort((a,b)=>a-b);
+      save();
+      render();
+    }
+
+    function averageCycle() {
+      if (periodDates.length < 2) return 28;
+      let diffs = [];
+      for (let i = 1; i < periodDates.length; i++) {
+        let diff = (periodDates[i] - periodDates[i-1]) / (1000*60*60*24);
+        diffs.push(diff);
+      }
+      return Math.round(diffs.reduce((a,b)=>a+b)/diffs.length);
+    }
+
+    // Generate future period starts so predictions work across months
+    function futurePeriodStarts(monthsAhead = 12) {
+      if (periodDates.length === 0) return [];
+      const avg = averageCycle();
+      const last = periodDates[periodDates.length - 1];
+      const until = new Date();
+      until.setMonth(until.getMonth() + monthsAhead);
+
+      const starts = [];
+      let cursor = new Date(last);
+      cursor.setDate(cursor.getDate() + avg);
+      while (cursor <= until) {
+        starts.push(new Date(cursor));
+        cursor.setDate(cursor.getDate() + avg);
+      }
+      return starts;
+    }
+
+    function nextPeriod() {
+      const starts = futurePeriodStarts(12);
+      return starts.length ? starts[0] : null;
+    }
+
+    function ovulationDates(monthsAhead = 12) {
+      return futurePeriodStarts(monthsAhead).map(start => {
+        const ovu = new Date(start);
+        ovu.setDate(ovu.getDate() - 14);
+        return ovu;
+      });
+    }
+
+    function isSameDay(a,b){
+      return a.toDateString() === b.toDateString();
+    }
+
+    // Period is assumed 5 days from each logged start date
+    function isPeriodDay(date){
+      return periodDates.some(start => {
+        for(let i=0;i<5;i++){
+          let d = new Date(start);
+          d.setDate(d.getDate()+i);
+          if(isSameDay(d,date)) return true;
+        }
+        return false;
+      });
+    }
+
+    function isPredicted(date){
+      const starts = futurePeriodStarts(12);
+      for (const start of starts) {
+        for (let i=0; i<5; i++){
+          const d = new Date(start);
+          d.setDate(d.getDate()+i);
+          if (isSameDay(d, date)) return true;
+        }
+      }
+      return false;
+    }
+
+    function isOvulation(date){
+      const ovus = ovulationDates(12);
+      return ovus.some(ovu => isSameDay(ovu, date));
+    }
+
+    function render(){
+      const cal = document.getElementById('calendar');
+      cal.innerHTML = '';
+
+      const year = currentMonth.getFullYear();
+      const month = currentMonth.getMonth();
+      const start = new Date(year, month, 1);
+      const end = new Date(year, month + 1, 0);
+
+      document.getElementById('month').innerText =
+        currentMonth.toLocaleString('no-NO', {month:'long', year:'numeric'});
+
+      // Monday-based index: Mon=0 ... Sun=6
+      const jsDay = start.getDay(); // 0=Sun ... 6=Sat
+      const mondayIndex = (jsDay + 6) % 7;
+
+      for(let i=0; i<mondayIndex; i++){
+        const div = document.createElement('div');
+        div.className = 'day empty';
+        cal.appendChild(div);
+      }
+
+      const today = new Date();
+
+      for(let d=1; d<=end.getDate(); d++){
+        const date = new Date(year, month, d);
+        const div = document.createElement('div');
+        div.className = 'day';
+        div.innerText = d;
+
+        if(isSameDay(date, today)) div.classList.add('today');
+
+        const period = isPeriodDay(date);
+        const ovu = isOvulation(date);
+        const pred = isPredicted(date);
+
+        if(period){
+          div.classList.add('period');
+          const prev = new Date(year, month, d-1);
+          const next = new Date(year, month, d+1);
+          const prevIs = d>1 && isPeriodDay(prev);
+          const nextIs = d<end.getDate() && isPeriodDay(next);
+          if(prevIs && nextIs) div.classList.add('mid');
+          else if(!prevIs && nextIs) div.classList.add('start');
+          else if(prevIs && !nextIs) div.classList.add('end');
+        } else if(ovu){
+          div.classList.add('ovulation');
+        }
+
+        if(pred) div.classList.add('predicted');
+
+        div.onclick = () => {
+          const before = periodDates.length;
+          periodDates = periodDates.filter(pd => !isSameDay(pd, date));
+          if(periodDates.length !== before){
+            save();
+            render();
+          }
+        };
+
+        cal.appendChild(div);
+      }
+
+      const next = nextPeriod();
+      if(next){
+        const days = Math.round((next - new Date())/(1000*60*60*24));
+        document.getElementById('status').innerText = 'Neste menstruasjon om ' + days + ' dager';
+      } else {
+        document.getElementById('status').innerText = 'Logg første menstruasjon';
+      }
+
+      const avg = averageCycle();
+      document.getElementById('avgCycle').innerText = 'Gjennomsnittlig syklus: ' + avg + ' dager';
+
+      if(periodDates.length > 0){
+        const last = periodDates[periodDates.length-1];
+        document.getElementById('lastPeriod').innerText = 'Siste menstruasjon: ' + last.toLocaleDateString('no-NO');
+      } else {
+        document.getElementById('lastPeriod').innerText = 'Siste menstruasjon: --';
+      }
+
+      updateRing();
+    }
+
+    function updateRing(){
+      const ring = document.querySelector('.ring');
+      if(!ring) return;
+      const next = nextPeriod();
+      const avg = averageCycle();
+      if(!next || !avg){
+        ring.style.background = `conic-gradient(var(--period) 0deg 0deg, rgba(31,41,55,.08) 0deg 360deg)`;
+        return;
+      }
+      const today = new Date();
+      const start = periodDates.length ? periodDates[periodDates.length-1] : today;
+      const daysInto = Math.max(0, Math.round((today - start)/(1000*60*60*24)));
+      const progress = Math.min(1, daysInto / avg);
+      const deg = Math.round(progress * 360);
+      ring.style.background = `conic-gradient(var(--period) 0deg ${deg}deg, rgba(31,41,55,.08) ${deg}deg 360deg)`;
+    }
+
+    function changeMonth(n){
+      currentMonth.setMonth(currentMonth.getMonth()+n);
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
